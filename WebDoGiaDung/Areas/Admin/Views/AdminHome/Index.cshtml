@@ -1,0 +1,208 @@
+@using System.Linq
+@model WebDoGiaDung.Models.DashboardViewModel
+@{
+    ViewBag.Title = "Tổng quan hệ thống";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+    Func<int, string> statusText = s =>
+    {
+        switch (s)
+        {
+            case 1: return "Chờ thanh toán";
+            case 2: return "Đã thanh toán";
+            case 3: return "Hoàn thành";
+            case 4: return "Hủy";
+            default: return "Không xác định";
+        }
+    };
+    Func<int, string> statusClass = s =>
+    {
+        switch (s)
+        {
+            case 1: return "badge badge-warning";
+            case 2: return "badge badge-primary";
+            case 3: return "badge badge-success";
+            case 4: return "badge badge-danger";
+            default: return "badge badge-secondary";
+        }
+    };
+}
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-sm-6">
+                <h1>Thống kê tổng quan</h1>
+                <p class="text-muted mb-0">Ảnh hưởng trực tiếp từ đơn hàng, sản phẩm, tin bài và người dùng.</p>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index","AdminHome", new {area="Admin"})">Home</a></li>
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>@Model.TotalOrders</h3>
+                        <p>Tổng đơn hàng</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-shopping-cart"></i></div>
+                    <a href="@Url.Action("Index","Order", new {area="Admin"})" class="small-box-footer">Xem đơn <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-success">
+                    <div class="inner">
+                        <h3>@WebDoGiaDung.Common.Common.FormatNumber(Model.TotalRevenue, 0) ₫</h3>
+                        <p>Doanh thu (đơn đã thanh toán)</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-donate"></i></div>
+                    <a href="@Url.Action("Index","Order", new {area="Admin"})" class="small-box-footer">Chi tiết <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-primary">
+                    <div class="inner">
+                        <h3>@Model.PaidOrders</h3>
+                        <p>Đơn đã thanh toán</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-check-circle"></i></div>
+                    <a href="@Url.Action("Index","Order", new {area="Admin"})" class="small-box-footer">Xem <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning">
+                    <div class="inner">
+                        <h3>@Model.PendingOrders</h3>
+                        <p>Đơn chờ thanh toán</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-hourglass-half"></i></div>
+                    <a href="@Url.Action("Index","Order", new {area="Admin"})" class="small-box-footer">Theo dõi <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-danger">
+                    <div class="inner">
+                        <h3>@Model.CancelledOrders</h3>
+                        <p>Đơn hủy</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-times-circle"></i></div>
+                    <a href="@Url.Action("Index","Order", new {area="Admin"})" class="small-box-footer">Xem <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-secondary">
+                    <div class="inner">
+                        <h3>@Model.TotalProducts</h3>
+                        <p>Sản phẩm</p>
+                        <small>@Model.ActiveProducts đang bán</small>
+                    </div>
+                    <div class="icon"><i class="fas fa-boxes"></i></div>
+                    <a href="@Url.Action("Index","Product", new {area="Admin"})" class="small-box-footer">Quản lý <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-dark">
+                    <div class="inner">
+                        <h3>@Model.TotalUsers</h3>
+                        <p>Tài khoản</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-users"></i></div>
+                    <a href="@Url.Action("Index","Role", new {area="Admin"})" class="small-box-footer">Phân quyền <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="small-box bg-teal">
+                    <div class="inner">
+                        <h3>@(Model.TotalPosts + Model.TotalNews)</h3>
+                        <p>Tin & bài viết</p>
+                        <small>@Model.TotalNews tin - @Model.TotalPosts bài</small>
+                    </div>
+                    <div class="icon"><i class="fas fa-newspaper"></i></div>
+                    <a href="@Url.Action("Index","News", new {area="Admin"})" class="small-box-footer">Xem tin <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">Đơn hàng mới nhất</h3>
+                        <span class="text-muted ml-2">5 đơn gần nhất</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Khách</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+                                {
+                                    foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td>@order.Code</td>
+                                            <td>@order.CustomerName</td>
+                                            <td>@WebDoGiaDung.Common.Common.FormatNumber(order.TotalAmount, 0) ₫</td>
+                                            <td><span class="@statusClass(order.Status)">@statusText(order.Status)</span></td>
+                                            <td>@order.CreatedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted">Chưa có dữ liệu đơn hàng</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">Tóm tắt nội dung</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Danh mục sản phẩm
+                                <span class="badge badge-primary badge-pill">@Model.TotalCategories</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Bài viết
+                                <span class="badge badge-info badge-pill">@Model.TotalPosts</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Tin tức
+                                <span class="badge badge-info badge-pill">@Model.TotalNews</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Đơn hoàn thành
+                                <span class="badge badge-success badge-pill">@Model.CompletedOrders</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
